@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Climate Risk Workshop</title>
+<style>
+  /* =============================================
+     DESIGN TOKENS & RESET
+  ============================================= */
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #f7f6f2;
+    --surface:     #ffffff;
+    --border:      #e4e1d8;
+    --text:        #1a1916;
+    --text-soft:   #6b6860;
+    --accent:      #2d5a3d;      /* forest green */
+    --accent-lt:   #e8f2eb;
+    --risk:        #b84a2e;      /* terra cotta / risk */
+    --risk-lt:     #fdf0ec;
+    --amber:       #c47c1a;
+    --amber-lt:    #fdf5e6;
+    --blue:        #2a4d7a;
+    --blue-lt:     #eaf0f8;
+    --shadow:      0 2px 12px rgba(26,25,22,.07);
+    --shadow-md:   0 6px 24px rgba(26,25,22,.10);
+    --radius:      12px;
+    --nav-h:       58px;
+    --font-serif:  'DM Serif Display', Georgia, serif;
+    --font-sans:   'DM Sans', system-ui, sans-serif;
+    --transition:  0.38s cubic-bezier(.4,0,.2,1);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* =============================================
+     TOP NAVIGATION BAR
+  ============================================= */
+  #topnav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 6px;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  #topnav .brand {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    color: var(--accent);
+    margin-right: 20px;
+    white-space: nowrap;
+    letter-spacing: .01em;
+  }
+
+  #topnav .nav-items {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .nav-btn {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 13px;
+    cursor: pointer;
+    color: var(--text-soft);
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: var(--bg); border-color: var(--border); color: var(--text); }
+  .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* =============================================
+     PROGRESS BAR
+  ============================================= */
+  #progress-bar {
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    transition: width var(--transition);
+    z-index: 99;
+  }
+
+  /* =============================================
+     MAIN CONTENT WRAPPER
+  ============================================= */
+  #main {
+    padding-top: calc(var(--nav-h) + 40px);
+    padding-bottom: 120px;
+    min-height: 100vh;
+  }
+
+  /* =============================================
+     PAGE SLIDES
+  ============================================= */
+  .page {
+    display: none;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 0 32px;
+    animation: fadeSlide var(--transition) both;
+  }
+  .page.active { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =============================================
+     PAGE HEADER
+  ============================================= */
+  .page-header {
+    margin-bottom: 36px;
+  }
+  .page-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+  }
+  .page-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+    line-height: 1.2;
+    color: var(--text);
+    max-width: 700px;
+  }
+  .page-subtitle {
+    margin-top: 12px;
+    font-size: 1rem;
+    color: var(--text-soft);
+    max-width: 600px;
+    font-weight: 300;
+  }
+
+  /* =============================================
+     CARDS — generic
+  ============================================= */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    margin-bottom: 8px;
+  }
+  .card-body {
+    color: var(--text-soft);
+    font-size: .93rem;
+    line-height: 1.65;
+  }
+
+  /* =============================================
+     PAGE 1 — Workshop cards
+  ============================================= */
+  .workshop-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px;
+  }
+  .workshop-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: default;
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+  .workshop-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+  .workshop-card .icon {
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  .workshop-card .wc-title {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+  .workshop-card .wc-desc {
+    color: var(--text-soft);
+    font-size: .9rem;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .workshop-card:nth-child(1) { border-top: 3px solid var(--accent); }
+  .workshop-card:nth-child(2) { border-top: 3px solid var(--amber); }
+  .workshop-card:nth-child(3) { border-top: 3px solid var(--blue); }
+
+  /* =============================================
+     PAGE 2 — Grouped two-section layout
+  ============================================= */
+
+  .brazil-section {
+    margin-bottom: 36px;
+  }
+
+  /* Section header pill */
+  .brazil-section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-left: 5px solid;
+    margin-bottom: 0;
+  }
+  .brazil-section-header.risk-header  { background: var(--risk-lt);   border-color: var(--risk);   }
+  .brazil-section-header.adapt-header { background: var(--accent-lt); border-color: var(--accent); }
+
+  .brazil-section-header .sh-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .brazil-section-header .sh-text {
+    flex: 1;
+  }
+  .brazil-section-header .sh-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .risk-header  .sh-label { color: var(--risk); }
+  .adapt-header .sh-label { color: var(--accent); }
+
+  .brazil-section-header .sh-title {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+  .risk-header  .sh-title { color: var(--risk); }
+  .adapt-header .sh-title { color: var(--accent); }
+
+  /* Two-column body */
+  .brazil-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  @media (max-width: 820px) {
+    .brazil-body { grid-template-columns: 1fr; }
+  }
+
+  /* Map column */
+  .brazil-map-col {
+    border-right: 1px solid var(--border);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Map tab buttons */
+  .map-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+  .map-tab {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 9px 10px;
+    background: var(--bg);
+    border: none;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--text-soft);
+    transition: background var(--transition), color var(--transition);
+    line-height: 1.3;
+    text-align: center;
+  }
+  .map-tab:last-child { border-right: none; }
+  .map-tab:hover { background: var(--border); color: var(--text); }
+  .map-tab.active.risk-tab  { background: var(--risk);   color: #fff; }
+  .map-tab.active.adapt-tab { background: var(--accent); color: #fff; }
+
+  /* Map image area */
+  .brazil-map-img {
+    flex: 1;
+    position: relative;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+  }
+  .brazil-map-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity .22s ease;
+  }
+
+  /* Insight column */
+  .brazil-insight-col {
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Bullet list — all bullets visible, active one highlighted */
+  .insight-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .insight-bullet {
+    font-size: .9rem;
+    line-height: 1.6;
+    padding: 12px 15px 12px 38px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    position: relative;
+    color: var(--text-soft);
+    transition: background .28s ease, color .28s ease, border-color .28s ease, font-weight .1s ease;
+    cursor: default;
+  }
+
+  /* bullet marker */
+  .insight-bullet::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 18px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .28s ease;
+    flex-shrink: 0;
+  }
+
+  /* active states */
+  .insight-bullet.active-risk {
+    background: var(--risk-lt);
+    border-color: #e8b4a8;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .insight-bullet.active-risk::before { background: var(--risk); }
+
+  .insight-bullet.active-adapt {
+    background: var(--accent-lt);
+    border-color: #b2d4bb;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .insight-bullet.active-adapt::before { background: var(--accent); }
+
+  /* Callout box under adapt bullets */
+  .insight-callout {
+    font-size: .82rem;
+    color: var(--text-soft);
+    line-height: 1.6;
+    padding: 13px 15px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-style: italic;
+    transition: opacity .3s ease;
+  }
+  .insight-callout.hidden { opacity: 0; pointer-events: none; }
+
+  /* =============================================
+     TOP 3 PRACTICES BOX
+  ============================================= */
+  .top3-box {
+    border: 1.5px solid #b2d4bb;
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    margin-top: 0;
+    box-shadow: var(--shadow);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .top3-box.hidden {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+
+  .top3-header {
+    background: var(--accent);
+    color: #fff;
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .top3-header .top3-badge {
+    background: rgba(255,255,255,.22);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .05em;
+  }
+
+  .top3-practices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-bottom: 1px solid #d4eada;
+  }
+  @media (max-width: 700px) {
+    .top3-practices { grid-template-columns: 1fr; }
+  }
+
+  .top3-practice {
+    padding: 18px 20px;
+    border-right: 1px solid #d4eada;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .top3-practice:last-child { border-right: none; }
+
+  .top3-practice .p-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .top3-practice .p-title {
+    font-family: var(--font-sans);
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .top3-practice .p-desc {
+    font-size: .8rem;
+    color: var(--text-soft);
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .top3-footer {
+    padding: 13px 20px;
+    background: var(--accent-lt);
+    font-size: .82rem;
+    color: var(--accent);
+    font-style: italic;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .top3-footer .footer-icon { flex-shrink: 0; font-size: 1rem; margin-top: 1px; }
+
+  /* Map image placeholder (shown when image file not found) */
+  .map-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--bg);
+    color: var(--text-soft);
+    text-align: center;
+    padding: 24px;
+  }
+  .map-placeholder .mp-icon { font-size: 2.4rem; opacity: .35; }
+  .map-placeholder .mp-label { font-size: .8rem; font-weight: 600; color: var(--text-soft); font-family: monospace; }
+  .map-placeholder .mp-hint { font-size: .75rem; color: #bbb; }
+    background: var(--amber-lt);
+    border: 1px solid #e8d0a0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: .8rem;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+  .note-box strong { color: var(--amber); }
+  .note-box a { color: var(--blue); word-break: break-all; }
+
+  /* Stepper nav — keep for dot navigation between sections visually */
+  .stepper-nav {
+    display: none; /* hidden — replaced by map tabs */
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 80px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  /* connector line between dots */
+  .step-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: calc(50% + 13px);
+    right: calc(-50% + 13px);
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+    transition: background var(--transition);
+  }
+  .step-item.done:not(:last-child)::after,
+  .step-item.active:not(:last-child)::after {
+    background: var(--border);
+  }
+
+  .step-dot {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-soft);
+    z-index: 1;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+    flex-shrink: 0;
+  }
+
+  /* risk steps */
+  .step-item[data-section="risk"].active   .step-dot { background: var(--risk);   border-color: var(--risk);   color: #fff; }
+  .step-item[data-section="risk"].done     .step-dot { background: #f5d0c8; border-color: var(--risk);   color: var(--risk); }
+  /* adapt steps */
+  .step-item[data-section="adapt"].active  .step-dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .step-item[data-section="adapt"].done    .step-dot { background: var(--accent-lt); border-color: var(--accent); color: var(--accent); }
+
+  .step-label {
+    font-size: 10.5px;
+    color: var(--text-soft);
+    margin-top: 6px;
+    text-align: center;
+    line-height: 1.3;
+    transition: color var(--transition);
+    max-width: 80px;
+  }
+  .step-item.active .step-label { font-weight: 600; color: var(--text); }
+
+  /* =============================================
+     PAGE 2 — legacy stubs (kept for compat)
+  ============================================= */
+  .narrative-stage { display: none; }
+  .stepper-controls { display: none; }
+  .insight-col { display: flex; flex-direction: column; gap: 16px; }
+  .insight-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .insight-list li {
+    font-size: .87rem;
+    color: var(--text);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.55;
+  }
+  .insight-list li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--text-soft);
+    font-size: .8rem;
+  }
+
+  .note-box {
+    background: var(--amber-lt);
+    border: 1px solid #e8d0a0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: .8rem;
+    color: var(--text-soft);
+  }
+  .note-box strong { color: var(--amber); }
+  .note-box a { color: var(--blue); word-break: break-all; }
+
+  /* =============================================
+     PAGE 3 & 4 — Placeholder styles
+  ============================================= */
+  .placeholder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .placeholder-card {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+    min-height: 160px;
+  }
+  .placeholder-card .ph-icon {
+    font-size: 1.6rem;
+    opacity: .35;
+  }
+  .placeholder-card .ph-title {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    color: var(--text-soft);
+  }
+  .placeholder-card .ph-desc {
+    font-size: .84rem;
+    color: #bbb;
+    font-weight: 300;
+  }
+
+  .big-placeholder {
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-soft);
+    font-size: .9rem;
+    text-align: center;
+    padding: 32px;
+    margin-bottom: 20px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .big-placeholder .ph-big-icon { font-size: 2.4rem; opacity: .3; }
+
+  .replace-note {
+    background: var(--amber-lt);
+    border: 1px solid #e8d0a0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: .85rem;
+    color: var(--amber);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* =============================================
+     BOTTOM NAV (Prev / Next / Page indicator)
+  ============================================= */
+  #bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 66px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    box-shadow: 0 -2px 12px rgba(26,25,22,.06);
+    z-index: 100;
+  }
+  .nav-arrow {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 20px;
+    cursor: pointer;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+  }
+  .nav-arrow:hover:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav-arrow:disabled { opacity: .3; cursor: not-allowed; }
+  .nav-arrow.next { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav-arrow.next:hover:not(:disabled) { background: #1f3f2a; border-color: #1f3f2a; }
+
+  #page-indicator {
+    font-size: 13px;
+    color: var(--text-soft);
+    font-weight: 500;
+    text-align: center;
+  }
+  #page-indicator strong { color: var(--text); }
+
+  /* =============================================
+     SECTION LABEL (used inside pages)
+  ============================================= */
+  /* =============================================
+     PAGE 4 — Comparison table
+  ============================================= */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .83rem;
+    min-width: 900px;
+    background: var(--surface);
+  }
+
+  /* Header row */
+  .comparison-table thead tr {
+    background: var(--accent);
+    color: #fff;
+  }
+  .comparison-table thead th {
+    padding: 13px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: .78rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,.15);
+  }
+  .comparison-table thead th:last-child { border-right: none; }
+
+  /* Risk 2040 column highlight */
+  .comparison-table thead th.col-2040,
+  .comparison-table tbody td.col-2040 {
+    background: rgba(184, 74, 46, 0.07);
+    border-left: 2px solid rgba(184,74,46,.25);
+    border-right: 2px solid rgba(184,74,46,.25);
+  }
+  .comparison-table thead th.col-2040 {
+    background: rgba(0,0,0,.18);
+  }
+
+  /* Body rows */
+  .comparison-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .15s ease;
+  }
+  .comparison-table tbody tr:last-child { border-bottom: none; }
+  .comparison-table tbody tr:nth-child(even) { background: #fafaf8; }
+  .comparison-table tbody tr:hover { background: var(--accent-lt); }
+
+  .comparison-table tbody td {
+    padding: 12px 16px;
+    color: var(--text);
+    vertical-align: top;
+    line-height: 1.5;
+    border-right: 1px solid var(--border);
+  }
+  .comparison-table tbody td:last-child { border-right: none; }
+
+  /* Country name — bold + accent */
+  .comparison-table .td-country {
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .country-flag { font-size: 1.1rem; }
+
+  /* Risk pills */
+  .risk-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .risk-extreme { background: #fce4e4; color: #b84a2e; }
+  .risk-high    { background: #fde8d8; color: #c47c1a; }
+  .risk-low     { background: var(--accent-lt); color: var(--accent); }
+  .risk-dash    { color: var(--text-soft); font-style: italic; }
+
+  /* Driver tags */
+  .driver-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .driver-tag {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-size: .72rem;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+  .driver-heat     { border-color: #f5b8a0; color: #b84a2e; background: #fdf0ec; }
+  .driver-drought  { border-color: #f5d9a0; color: #8a5a10; background: #fdf5e6; }
+  .driver-rainfall { border-color: #a0c4f5; color: #2a4d7a; background: #eaf0f8; }
+
+  /* Adapt potential */
+  .adapt-high { color: var(--accent); font-weight: 600; }
+  .adapt-mod  { color: var(--amber);  font-weight: 600; }
+  .adapt-none { color: var(--text-soft); font-style: italic; }
+
+  /* =============================================
+     KEY TAKEAWAY BOX
+  ============================================= */
+  .takeaway-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .takeaway-header {
+    background: var(--text);
+    color: #fff;
+    padding: 12px 22px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .takeaway-body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .takeaway-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: .88rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .takeaway-item .tk-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .takeaway-item strong { color: var(--text); }
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+    margin-top: 24px;
+  }
+
+  hr.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- =============================================
+     TOP NAVIGATION
+============================================= -->
+<nav id="topnav">
+  <span class="brand">Climate Risk Workshop</span>
+  <div class="nav-items">
+    <!-- nav buttons are generated by JS -->
+  </div>
+</nav>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- =============================================
+     MAIN CONTENT
+============================================= -->
+<main id="main">
+
+  <!-- ==================== PAGE 1 ==================== -->
+  <section class="page active" data-title="Purpose">
+    <div class="page-header">
+      <div class="page-label">Workshop — Opening</div>
+      <h1 class="page-title">What we want from this workshop</h1>
+      <p class="page-subtitle">A working session to sharpen the story, clarify the takeaways, and improve audience engagement.</p>
+    </div>
+
+    <div class="workshop-cards">
+      <!-- Card 1 -->
+      <div class="workshop-card">
+        <div class="icon">🎯</div>
+        <div class="wc-title">What messages matter most</div>
+        <div class="wc-desc">
+          Identify the core findings that need to land clearly with decision-makers. Strip away noise and focus the narrative.
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="workshop-card">
+        <div class="icon">🔍</div>
+        <div class="wc-title">How to make insights clearer</div>
+        <div class="wc-desc">
+          Review how data and analysis are presented. Are charts readable? Are numbers contextualised? Are conclusions explicit?
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="workshop-card">
+        <div class="icon">📣</div>
+        <div class="wc-title">How to make the presentation more engaging</div>
+        <div class="wc-desc">
+          Improve flow, visual hierarchy, and storytelling so the audience stays engaged from start to finish.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2 ==================== -->
+  <section class="page" data-title="Brazil">
+    <div class="page-header">
+      <div class="page-label">Case Study</div>
+      <h1 class="page-title">Brazil example: Sugarcane climate risk and adaptation</h1>
+    </div>
+
+    <!-- ===== SECTION 1: High climate risk ===== -->
+    <div class="brazil-section">
+
+      <!-- Section header -->
+      <div class="brazil-section-header risk-header">
+        <div class="sh-icon">⚠️</div>
+        <div class="sh-text">
+          <div class="sh-label">Section 1 — High climate risk</div>
+          <div class="sh-title">Up to 100% of Brazil's sugarcane production at high or extreme risk by 2040, driven by heat and drought</div>
+        </div>
+      </div>
+
+      <!-- Two-column body -->
+      <div class="brazil-body">
+
+        <!-- Map column -->
+        <div class="brazil-map-col">
+          <div class="map-tabs">
+            <button class="map-tab risk-tab active" data-section="risk" data-img-id="riskImg" data-img="images/Brazil_Do_nothing_2030_png.jpg" data-bullet="risk-0" onclick="selectTab(this)">Do nothing<br>2030</button>
+            <button class="map-tab risk-tab" data-section="risk" data-img-id="riskImg" data-img="images/Brazil_Do_nothing_2040_png.jpg" data-bullet="risk-1" onclick="selectTab(this)">Do nothing<br>2040</button>
+            <button class="map-tab risk-tab" data-section="risk" data-img-id="riskImg" data-img="images/Brazil_Do_nothing_2040_change_png.jpg" data-bullet="risk-2" onclick="selectTab(this)">Change from<br>baseline 2040</button>
+          </div>
+          <div class="brazil-map-img">
+            <img id="riskImg" src="images/Brazil_Do_nothing_2030_png.jpg" alt="Do nothing 2030" />
+          </div>
+        </div>
+
+        <!-- Insight column -->
+        <div class="brazil-insight-col">
+          <ul class="insight-bullets">
+            <li class="insight-bullet active-risk" id="risk-0">
+              By 2030, ~73% of production areas face high or extreme climate risk, particularly in key producing states (São Paulo, Minas Gerais, Goiás, Mato Grosso do Sul, Paraná), primarily driven by heat stress.
+            </li>
+            <li class="insight-bullet" id="risk-1">
+              By 2040, 100% of production areas face high or extreme risk, indicating potential system-wide yield decline across the entire country, primarily driven by drought.
+            </li>
+            <li class="insight-bullet" id="risk-2">
+              While heat stress is already widespread, increasing drought drives the largest yield losses, especially in Brazil's ~99% rainfed sugarcane systems.
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div><!-- /section 1 -->
+
+    <!-- ===== SECTION 2: Adaptation potential ===== -->
+    <div class="brazil-section">
+
+      <!-- Section header -->
+      <div class="brazil-section-header adapt-header">
+        <div class="sh-icon">🌱</div>
+        <div class="sh-text">
+          <div class="sh-label">Section 2 — Strong adaptation potential</div>
+          <div class="sh-title">Regenerative practices reduce risk to 0% by 2030 and significantly limit long-term impacts</div>
+        </div>
+      </div>
+
+      <!-- Two-column body -->
+      <div class="brazil-body">
+
+        <!-- Map column -->
+        <div class="brazil-map-col">
+          <div class="map-tabs">
+            <button class="map-tab adapt-tab active" data-section="adapt" data-img-id="adaptImg" data-img="images/Brazil_Adapt_2030_png.jpg" data-bullet="adapt-0" data-top3="top3Box" onclick="selectTab(this)">Adapt<br>2030</button>
+            <button class="map-tab adapt-tab" data-section="adapt" data-img-id="adaptImg" data-img="images/Brazil_Adapt_2040_png.jpg" data-bullet="adapt-1" onclick="selectTab(this)">Adapt<br>2040</button>
+          </div>
+          <div class="brazil-map-img">
+            <img id="adaptImg" src="images/Brazil_Adapt_2030_png.jpg" alt="Adapt 2030" />
+          </div>
+        </div>
+
+        <!-- Insight column -->
+        <div class="brazil-insight-col">
+          <ul class="insight-bullets">
+            <li class="insight-bullet active-adapt" id="adapt-0">
+              In the 2030 adaptation scenario, regenerative practices reduce high and extreme risk to 0% of production areas.
+            </li>
+            <li class="insight-bullet" id="adapt-1">
+              By 2040, climate pressures intensify and ~33% of production areas remain at risk, indicating adaptation reduces but does not fully offset long-term climate impacts.
+            </li>
+          </ul>
+
+          <!-- Source note -->
+          <div class="note-box" style="margin-top: auto; padding-top: 8px;">
+            <strong>Source:</strong>
+            <a href="https://www.sciencedirect.com/science/article/abs/pii/S0167198722001453" target="_blank" rel="noopener">
+              sciencedirect.com/science/article/abs/pii/S0167198722001453
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TOP 3 PRACTICES BOX — shown below both columns, visible when Adapt 2030 is active -->
+      <div class="top3-box" id="top3Box">
+        <div class="top3-header">
+          <span class="top3-badge">Top 3</span>
+          Practices driving resilience
+        </div>
+        <div class="top3-practices">
+          <div class="top3-practice">
+            <div class="p-icon">🌿</div>
+            <div class="p-title">Organic fertilization</div>
+            <div class="p-desc">Improves soil health and nutrient cycling, strengthening crop resilience under heat and drought stress.</div>
+          </div>
+          <div class="top3-practice">
+            <div class="p-icon">🌾</div>
+            <div class="p-title">Improved variety selection</div>
+            <div class="p-desc">Enables farmers to adopt varieties better adapted to rising temperatures and water stress.</div>
+          </div>
+          <div class="top3-practice">
+            <div class="p-icon">🪴</div>
+            <div class="p-title">Cover cropping</div>
+            <div class="p-desc">Enhances soil structure and water retention, helping buffer crops during drought periods.</div>
+          </div>
+        </div>
+        <div class="top3-footer">
+          <span class="footer-icon">✦</span>
+          Together, these practices strengthen soil health, improve water retention, and increase sugarcane resilience to heat and drought stress.
+        </div>
+      </div>
+
+    </div><!-- /section 2 -->
+
+  </section>
+
+  <!-- ==================== PAGE 3 ==================== -->
+  <section class="page" data-title="Pakistan">
+    <div class="page-header">
+      <div class="page-label">Case Study</div>
+      <h1 class="page-title">Pakistan example: Sugarcane climate risk</h1>
+    </div>
+
+    <!-- ===== SECTION 1: Extreme climate risk ===== -->
+    <div class="brazil-section">
+
+      <!-- Section header -->
+      <div class="brazil-section-header risk-header">
+        <div class="sh-icon">🌡️</div>
+        <div class="sh-text">
+          <div class="sh-label">Section 1 — Extremely high climate risk</div>
+          <div class="sh-title">Pakistan's sugarcane production already under extreme climate pressure</div>
+        </div>
+      </div>
+
+      <!-- Two-column body -->
+      <div class="brazil-body">
+
+        <!-- Map column -->
+        <div class="brazil-map-col">
+          <div class="map-tabs">
+            <button class="map-tab risk-tab active"
+              data-section="risk"
+              data-img-id="pkRiskImg"
+              data-img="images/Pakistan_Baseline_png.jpg"
+              data-bullet="pk-risk-0"
+              onclick="selectTab(this)">Baseline –<br>Current risk</button>
+            <button class="map-tab risk-tab"
+              data-section="risk"
+              data-img-id="pkRiskImg"
+              data-img="images/Pakistan_Do_nothing_2030_png.jpg"
+              data-bullet="pk-risk-1"
+              onclick="selectTab(this)">Do nothing –<br>2030 heat stress</button>
+            <button class="map-tab risk-tab"
+              data-section="risk"
+              data-img-id="pkRiskImg"
+              data-img="images/Pakistan_DO_nothing_2030_Drought_png.jpg"
+              data-bullet="pk-risk-2"
+              onclick="selectTab(this)">Do nothing –<br>2030 drought impact</button>
+          </div>
+          <div class="brazil-map-img">
+            <img id="pkRiskImg" src="images/Pakistan_Baseline_png.jpg" alt="Pakistan Baseline – Current climate risk"
+              onerror="this.parentElement.innerHTML='<div class=map-placeholder><div class=mp-icon>🗺️</div><div class=mp-label>Pakistan_Baseline_png.jpg</div><div class=mp-hint>Upload image to display map</div></div>'" />
+          </div>
+        </div>
+
+        <!-- Insight column -->
+        <div class="brazil-insight-col">
+          <ul class="insight-bullets">
+            <li class="insight-bullet active-risk" id="pk-risk-0">
+              Pakistan's sugarcane sector is already under extreme climate pressure, with 100% of production areas at high or extreme climate risk. Production is concentrated in the Punjab and Sindh plains along the Indus basin, where summer temperatures often exceed 45°C, exposing crops to severe heat stress.
+            </li>
+            <li class="insight-bullet" id="pk-risk-1">
+              Heat stress is the dominant driver of climate risk across all scenarios (baseline, 2030, and 2040), reflecting the crop's high sensitivity to extreme temperatures in Pakistan's hot semi-arid production regions.
+            </li>
+            <li class="insight-bullet" id="pk-risk-2">
+              Drought appears less prominent today because sugarcane is almost entirely irrigated, which helps buffer rainfall deficits. However, rising temperatures increase crop water demand, intensifying drought impacts. By 2030, drought is projected to contribute to extreme yield losses (&gt;15%) across nearly 85% of production areas, increasing pressure on irrigation-dependent systems.
+            </li>
+          </ul>
+
+          <!-- Source note -->
+          <div class="note-box" style="margin-top: auto;">
+            <strong>Source:</strong>
+            <a href="https://file.pide.org.pk/pdfpdr/2020/321-326.pdf" target="_blank" rel="noopener">
+              file.pide.org.pk/pdfpdr/2020/321-326.pdf
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /section 1 -->
+
+  </section>
+
+  <!-- ==================== PAGE 4 ==================== -->
+  <section class="page" data-title="All Risk Overview">
+    <div class="page-header">
+      <div class="page-label">Synthesis — Global Overview</div>
+      <h1 class="page-title">All Risk Overview – Global sugarcane climate risk comparison</h1>
+      <p class="page-subtitle">Comparing climate risk exposure, structural vulnerability, and adaptation priorities across major sugarcane producing regions.</p>
+    </div>
+
+    <!-- Comparison table -->
+    <div class="table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Risk 2030</th>
+            <th class="col-2040">Risk 2040</th>
+            <th>Main Drivers</th>
+            <th>Key Regions at Risk</th>
+            <th>Structural Vulnerability</th>
+            <th>Adaptation Potential</th>
+            <th>Priority Practices</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇧🇷</span>Brazil</div></td>
+            <td><span class="risk-pill risk-high">High 73%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-heat">Heat</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>São Paulo, Goiás</td>
+            <td>~99% rainfed</td>
+            <td><span class="adapt-high">High</span></td>
+            <td>Organic fertilization, improved varieties, cover crops</td>
+          </tr>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇲🇽</span>Mexico</div></td>
+            <td><span class="risk-pill risk-high">High 46%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-high">High 54%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-rainfall">Extreme rainfall</span><span class="driver-tag driver-heat">Heat</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>Veracruz, Jalisco, Oaxaca</td>
+            <td>Different agro-climatic zones</td>
+            <td><span class="adapt-high">High</span></td>
+            <td>Organic fertilization, improved varieties, irrigation</td>
+          </tr>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇮🇩</span>Indonesia</div></td>
+            <td><span class="risk-pill risk-extreme">Extreme 97%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-rainfall">Extreme rainfall</span><span class="driver-tag driver-heat">Heat</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>East Java, Lampung, South Sulawesi</td>
+            <td>Different agro-climatic zones</td>
+            <td><span class="adapt-high">High</span></td>
+            <td>Drainage management, conservation tillage, cover crops</td>
+          </tr>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇹🇭</span>Thailand</div></td>
+            <td><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-heat">Heat</span><span class="driver-tag driver-rainfall">Extreme rainfall</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>Northeast (Isan), Central Plains</td>
+            <td>90% rainfed</td>
+            <td><span class="adapt-high">High</span></td>
+            <td>Cover crops, drainage management, conservation tillage</td>
+          </tr>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇮🇳</span>India</div></td>
+            <td><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-rainfall">Extreme rainfall</span><span class="driver-tag driver-heat">Heat</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>Uttar Pradesh, Maharashtra, Karnataka</td>
+            <td>Smallholder systems, water stress</td>
+            <td><span class="adapt-mod">Moderate</span></td>
+            <td>Cover crops, residue management, irrigation efficiency</td>
+          </tr>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇿🇦</span>South Africa</div></td>
+            <td><span class="risk-pill risk-low">Low 0%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-low">Low 0%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-rainfall">Extreme rainfall</span><span class="driver-tag driver-heat">Heat</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>KwaZulu-Natal, Mpumalanga</td>
+            <td>70% rainfed</td>
+            <td><span class="adapt-none">Low</span></td>
+            <td>Cover crops, residue management, conservation tillage</td>
+          </tr>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇵🇰</span>Pakistan</div></td>
+            <td><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-extreme">Extreme 100%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-heat">Heat</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>Punjab, Indus belt</td>
+            <td>99% irrigated, irrigation dependence</td>
+            <td><span class="adapt-none">—</span></td>
+            <td><span class="adapt-none">—</span></td>
+          </tr>
+          <tr>
+            <td><div class="td-country"><span class="country-flag">🇨🇴</span>Colombia</div></td>
+            <td><span class="risk-pill risk-extreme">Extreme 89%</span></td>
+            <td class="col-2040"><span class="risk-pill risk-extreme">Extreme ~90%</span></td>
+            <td><div class="driver-tags"><span class="driver-tag driver-rainfall">Extreme rainfall</span><span class="driver-tag driver-drought">Drought</span></div></td>
+            <td>Valle del Cauca, Cauca</td>
+            <td>99% irrigated, irrigation dependence</td>
+            <td><span class="adapt-none">—</span></td>
+            <td><span class="adapt-none">—</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Key takeaway box -->
+    <div class="takeaway-box">
+      <div class="takeaway-header">
+        <span>✦</span> Key patterns emerging
+      </div>
+      <div class="takeaway-body">
+        <div class="takeaway-item">
+          <div class="tk-dot"></div>
+          <div>Most major sugarcane regions face <strong>extreme climate risk by 2040</strong>, particularly from heat, drought, and extreme rainfall.</div>
+        </div>
+        <div class="takeaway-item">
+          <div class="tk-dot"></div>
+          <div><strong>Rainfed systems (Brazil, Thailand)</strong> face strong drought and heat vulnerability but show <strong>high adaptation potential through soil-based practices</strong>.</div>
+        </div>
+        <div class="takeaway-item">
+          <div class="tk-dot"></div>
+          <div><strong>Irrigated systems (Pakistan, Colombia)</strong> buffer drought today but face <strong>increasing water demand and irrigation dependency risks</strong>.</div>
+        </div>
+        <div class="takeaway-item">
+          <div class="tk-dot"></div>
+          <div><strong>Adaptation practices consistently center on soil health, water management, and resilient varieties.</strong></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- =============================================
+     BOTTOM NAVIGATION
+============================================= -->
+<div id="bottom-nav">
+  <button class="nav-arrow prev" id="btnPrev" onclick="navigate(-1)">
+    ← Previous
+  </button>
+
+  <div id="page-indicator">Page <strong id="curPage">1</strong> of <strong id="totPage">4</strong></div>
+
+  <button class="nav-arrow next" id="btnNext" onclick="navigate(1)">
+    Next →
+  </button>
+</div>
+
+<!-- =============================================
+     JAVASCRIPT
+============================================= -->
+<script>
+  // ============================================
+  //  State
+  // ============================================
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const totalPages = pages.length;
+  let current = 0; // 0-indexed
+
+  // ============================================
+  //  Build top navigation dynamically
+  // ============================================
+  const navItems = document.querySelector('#topnav .nav-items');
+  pages.forEach((page, i) => {
+    const title = page.dataset.title || `Page ${i + 1}`;
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = `${i + 1}. ${title}`;
+    btn.addEventListener('click', () => goTo(i));
+    navItems.appendChild(btn);
+  });
+
+  // ============================================
+  //  Navigation logic
+  // ============================================
+  function goTo(index) {
+    if (index < 0 || index >= totalPages) return;
+
+    pages[current].classList.remove('active');
+    navItems.children[current].classList.remove('active');
+
+    current = index;
+    pages[current].classList.add('active');
+    navItems.children[current].classList.add('active');
+
+    pages[current].style.animation = 'none';
+    pages[current].offsetHeight;
+    pages[current].style.animation = '';
+
+    updateUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+
+  function updateUI() {
+    document.getElementById('btnPrev').disabled = current === 0;
+    document.getElementById('btnNext').disabled = current === totalPages - 1;
+    document.getElementById('curPage').textContent = current + 1;
+    document.getElementById('totPage').textContent = totalPages;
+    const pct = ((current + 1) / totalPages) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+  }
+
+  updateUI();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navigate(-1);
+  });
+
+  // ============================================
+  //  Generic map tab interaction (Brazil + Pakistan)
+  //  Each tab button carries:
+  //    data-img-id   — id of the <img> to swap
+  //    data-img      — src to load
+  //    data-bullet   — id of the <li> to highlight
+  //    data-section  — "risk" | "adapt"  (controls highlight colour)
+  //    data-top3     — (optional) id of a Top-3 box to show/hide
+  // ============================================
+  function selectTab(btn) {
+    const section  = btn.dataset.section;
+    const imgId    = btn.dataset.imgId;
+    const imgSrc   = btn.dataset.img;
+    const bulletId = btn.dataset.bullet;
+    const top3Id   = btn.dataset.top3 || null;
+
+    // 1. Swap map image with fade
+    const img = document.getElementById(imgId);
+    img.style.opacity = '0';
+    setTimeout(() => {
+      img.src = imgSrc;
+      img.alt = btn.innerText.replace(/\n/g, ' ');
+      img.style.opacity = '1';
+    }, 160);
+
+    // 2. Update active tab within this section's tab group
+    const tabGroup = btn.closest('.map-tabs');
+    tabGroup.querySelectorAll('.map-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    // 3. Highlight the matching bullet (scoped to the parent brazil-body)
+    const activeClass = section === 'risk' ? 'active-risk' : 'active-adapt';
+    const body = btn.closest('.brazil-body');
+    body.querySelectorAll('.insight-bullet').forEach(li => {
+      li.classList.remove('active-risk', 'active-adapt');
+    });
+    const activeLi = document.getElementById(bulletId);
+    if (activeLi) activeLi.classList.add(activeClass);
+
+    // 4. Show/hide an associated Top-3 box if specified
+    if (top3Id) {
+      const top3 = document.getElementById(top3Id);
+      if (top3) top3.classList.remove('hidden');
+    }
+    // Hide any top3 boxes in OTHER tab groups of the same brazil-body
+    const allTop3Ids = new Set(
+      Array.from(body.querySelectorAll('.map-tab[data-top3]'))
+           .map(t => t.dataset.top3)
+    );
+    allTop3Ids.forEach(id => {
+      if (id !== top3Id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
